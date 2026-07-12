@@ -1,0 +1,12 @@
+[package]
+name = "default-draw"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_draw"
+path = "draw.rs"
+
+[dependencies]
+glam.workspace = true
+bytemuck.workspace = true

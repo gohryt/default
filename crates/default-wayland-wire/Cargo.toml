@@ -1,0 +1,22 @@
+[package]
+name = "default-wayland-wire"
+version.workspace = true
+edition.workspace = true
+
+# Our own Wayland wire-protocol core on `default-system` / `default-runner` — connection,
+# message framing, object-id allocation, the fd queue, and (later) the bindings generated
+# from the protocol XML. Replaces libwayland (`wayland-client`/`wayland-backend`). Linux-only
+# (the runtime + SCM_RIGHTS fd-passing it builds on are Linux); empty elsewhere.
+[lib]
+name = "default_wayland_wire"
+path = "wayland_wire.rs"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+default-system = { path = "../default-system" }
+default-runner-linux = { path = "../default-runner-linux" }
+default-contract = { path = "../default-contract" }
+default-memory = { path = "../default-memory" }
+# The binding generator (`protocols!` proc-macro) — replaces the old build.rs. A framework user can
+# invoke the same macro in their own crate (re-exported as `default_wayland_wire::protocols!`) to
+# plug in any protocol XML, with nothing vendored into our tree or found on the system.
+default-wayland-scanner = { path = "../default-wayland-scanner" }

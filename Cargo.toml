@@ -1,0 +1,147 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/default-dbus",
+    "crates/default-draw",
+    "crates/default-system",
+    "crates/default-runner",
+    "crates/default-runner-linux",
+    "crates/default-runner-windows",
+    "crates/default-http",
+    "crates/default-process",
+    "crates/default-host",
+    "crates/default-debug",
+    "crates/default-3d",
+    "crates/default-2d",
+    "crates/default-components",
+    "crates/default-gpu",
+    "crates/default-wayland-gpu",
+    "crates/default-windows-gpu",
+    "crates/default-vulkan",
+    "crates/default-wayland",
+    "crates/default-wayland-wire",
+    "crates/default-wayland-scanner",
+    "crates/default-windows",
+    "crates/default-postgresql",
+    "crates/default-memory",
+    "crates/default-url",
+    "crates/default-contract",
+    "crates/default-test-support",
+    "examples",
+]
+
+[workspace.package]
+version = "0.6.0"
+edition = "2024"
+
+[workspace.dependencies]
+anyhow = { version = "1.0" }
+# `default-runner` (the io_uring + stackful-coroutine runtime). `rustix-uring` is the
+# ergonomic io_uring API (a fork of `io-uring`) built on rustix — no libc. io_uring is
+# Linux-only (target-gated in that crate); corosensei does the stack switching (safe
+# stackful coroutines).
+rustix-uring = { version = "0.6" }
+# `default-stack` is OFF: the platform runners bring their own `Stack`. Linux uses a
+# `rustix`-mmap stack (`linux.rs`), keeping the runtime path libc-free; Windows re-enables
+# `default-stack` in its own manifest (its `DefaultStack` updates TEB fields, not worth
+# hand-rolling). `unwind` stays on (panic/drop unwinding through coroutine stacks);
+# `asm-unwind` (nightly `asm_unwind` — we're already nightly) lets a panic unwind straight
+# through corosensei's inline asm instead of being passed across the stack boundary as a
+# `Result`, trimming the cancel/drop/panic unwind path. No asm of ours; just corosensei's.
+corosensei = { version = "0.3", default-features = false, features = ["unwind", "asm-unwind"] }
+# Rust-native syscall bindings (no libc on Linux — the `linux_raw` backend): the
+# runner's open flags / AT_FDCWD, futex wake, and socket creation go through rustix.
+rustix = { version = "1", default-features = false }
+# `default-http` (HTTP/1.x client over the `default-system` interface). `httparse` is the
+# zero-copy response parser (same one hyper/may use); `url` parses request URLs. TLS is
+# rustls with its supported ring cryptographic provider.
+httparse = { version = "1" }
+url = { version = "2.5" }
+tracing = { version = "0.1" }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0" }
+parking_lot = { version = "0.12", features = ["nightly"] }
+clap = { version = "4.6", features = ["derive"] }
+fontdue = { version = "0.9" }
+fontdb = { version = "0.23" }
+# CommonMark parser for the `markdown` rich-text widget (pull parser → events).
+pulldown-cmark = { version = "0.13", default-features = false }
+# Date/time + calendar math + local "now" behind the `date_picker` (default-components
+# `jiff` feature). Default features give system-local time zone support.
+jiff = { version = "0.2" }
+image = { version = "0.25", default-features = false, features = ["png"] }
+# Vulkan 1.4 bindings require ash master; crates.system ash is still 1.3-only. The
+# [patch.crates-system] below redirects the whole graph to that git ash so all
+# crates share one ash type. Only `default-vulkan` uses these.
+ash = { version = "0.38", default-features = false, features = ["loaded"] }
+ash-window = { version = "0.13" }
+raw-window-handle = { version = "0.6", features = ["std"] }
+glam = { version = "0.33" }
+# Audited POD↔bytes casting — replaces a hand-rolled `unsafe trait Pod` in `draw`.
+bytemuck = { version = "1", features = ["derive"] }
+# f32→f16 for packed vertex UVs (default-vulkan).
+half = { version = "2" }
+hashbrown = { version = "0.15" }
+allocator-api2 = { version = "0.2", features = ["nightly"] }
+# The Win32 stack for `default-windows` — windowing + native clipboard.
+# The windows backend (windowing, input, clipboard) and its native file dialog
+# (the COM Common Item Dialog) both run on the Microsoft `windows` crate.
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+rustls = { version = "0.23.41", default-features = false, features = ["ring"] }
+webpki-roots = { version = "1.0.8" }
+rcgen = { version = "0.14.8" }
+sha2 = { version = "0.10" }
+crc = { version = "3.3" }
+sha1 = { version = "0.10" }
+hmac = { version = "0.12" }
+pbkdf2 = { version = "0.12" }
+base64 = { version = "0.22" }
+proc-macro2 = { version = "1.0" }
+quote = { version = "1.0" }
+syn = { version = "2.0" }
+roxmltree = { version = "0.20" }
+default-dbus = { path = "crates/default-dbus" }
+default-draw = { path = "crates/default-draw" }
+default-host = { path = "crates/default-host" }
+default-3d = { path = "crates/default-3d" }
+default-2d = { path = "crates/default-2d" }
+default-components = { path = "crates/default-components" }
+default-gpu = { path = "crates/default-gpu" }
+default-wayland-gpu = { path = "crates/default-wayland-gpu" }
+default-windows-gpu = { path = "crates/default-windows-gpu" }
+default-vulkan = { path = "crates/default-vulkan" }
+default-wayland = { path = "crates/default-wayland" }
+default-windows = { path = "crates/default-windows" }
+default-memory = { path = "crates/default-memory" }
+default-url = { path = "crates/default-url" }
+
+
+
+[patch.crates-io]
+ash = { git = "https://github.com/ash-rs/ash" }
+ash-window = { git = "https://github.com/ash-rs/ash" }
+
+[profile.dev.package."*"]
+opt-level = 3
+codegen-units = 1
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

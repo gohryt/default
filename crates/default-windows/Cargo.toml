@@ -1,0 +1,30 @@
+[package]
+name = "default-windows"
+version.workspace = true
+edition.workspace = true
+
+# The Windows (Win32) windowing backend for `default-2d`: it implements the
+# `default_2d::host` seam (drives top-level windows from one message loop, translates
+# `WM_*` messages, calls the host to present). Consumers select it per platform
+# with a `[target.'cfg(windows)'.dependencies]` table; on any other target the
+# crate compiles to nothing (`#![cfg(windows)]` at the root), so every
+# dependency is target-gated too. The `windows` lib name is the conceptual
+# backend; the Microsoft `windows` crate it builds on is reached the same way
+# (extern prelude), with the crate's own items under `crate::`.
+[lib]
+name = "default_windows"
+path = "windows.rs"
+
+[target.'cfg(windows)'.dependencies]
+anyhow.workspace = true
+tracing.workspace = true
+default-host.workspace = true
+default-draw.workspace = true
+raw-window-handle.workspace = true
+# The message loop drives `default-runner` (the IOCP runtime): it sets the ambient
+# runtime so dispatched code (e.g. the app's daemon client) can spawn frames, pumps it
+# each iteration, and waits on its completion port alongside the message queue.
+default-system = { path = "../default-system" }
+default-runner-windows = { path = "../default-runner-windows" }
+# Windowing, input, native clipboard, and the COM file dialog — all on `windows`.
+windows.workspace = true

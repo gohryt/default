@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A tiny made-up protocol used only by the `protocols!` extensibility test: it stands in for any
+     custom protocol a framework user would vendor in their OWN crate and plug in with the same
+     macro. Not a real Wayland protocol. -->
+<protocol name="example_ext">
+  <interface name="example_thing" version="2">
+    <description summary="demo interface for the protocols! extensibility test"/>
+    <request name="poke">
+      <description summary="poke the thing with some strength"/>
+      <arg name="strength" type="uint"/>
+    </request>
+    <event name="poked">
+      <description summary="the thing was poked"/>
+      <arg name="by" type="uint"/>
+    </event>
+  </interface>
+</protocol>

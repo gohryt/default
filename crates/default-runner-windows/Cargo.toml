@@ -1,0 +1,31 @@
+[package]
+name = "default-runner-windows"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_runner_windows"
+path = "runner_windows.rs"
+
+# Windows-only (`#![cfg(target_os = "windows")]`): gate every dependency to the target
+# too, so a `--workspace` build for another target compiles an empty, dependency-free
+# lib (mirrors `default-runner-linux`).
+[target.'cfg(target_os = "windows")'.dependencies]
+default-contract = { path = "../default-contract" }
+default-runner = { path = "../default-runner" }
+# Re-enable corosensei's `default-stack` (off in the workspace default): the Windows
+# `DefaultStack` updates Thread-Environment-Block fields on every switch (`teb_fields`),
+# which a hand-rolled stack would have to reproduce — not worth it. Linux brings its own.
+corosensei = { workspace = true, features = ["default-stack"] }
+# `Win32_System_Memory` backs the always-on idle-stack decay (`DiscardVirtualMemory`, the
+# Win8.1+ `MADV_DONTNEED` twin): a burst-then-idle runtime drops its pooled stacks' committed
+# pages (RSS) while keeping the reservation, so reuse re-faults instead of re-`VirtualAlloc`ing.
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Memory",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_Networking_WinSock",
+] }

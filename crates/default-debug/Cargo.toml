@@ -1,0 +1,24 @@
+[package]
+name = "default-debug"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_debug"
+path = "debug.rs"
+
+# A tiny control server over the `default-system` socket interface on the
+# `default-runner` runtime — no async/channel crate needed (a shared queue +
+# the host `Waker`).
+[dependencies]
+default-system = { path = "../default-system" }
+default-host = { path = "../default-host" }
+tracing = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+default-runner-linux = { path = "../default-runner-linux" }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+default-runner-windows = { path = "../default-runner-windows" }

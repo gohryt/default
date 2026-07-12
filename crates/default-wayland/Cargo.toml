@@ -1,0 +1,33 @@
+[package]
+name = "default-wayland"
+version.workspace = true
+edition.workspace = true
+
+# The Wayland windowing backend: it implements the UI-free `default-host` seam
+# (drives `xdg_shell` toplevels, translates seat input, drives a `Surface` and a
+# `Host` to present) — no dependency on the UI framework, so it is reusable inside
+# another UI. Consumers select it per platform with a
+# `[target.'cfg(target_os = "linux")'.dependencies]` table; on any other target the crate
+# compiles to nothing (`#![cfg(target_os = "linux")]` at the root), so every dependency is
+# target-gated too.
+[lib]
+name = "default_wayland"
+path = "wayland.rs"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+anyhow.workspace = true
+tracing.workspace = true
+default-host.workspace = true
+default-draw.workspace = true
+# The event loop runs on `default-runner` (stackful coroutines over io_uring): the driver waits on
+# the wl_display + wake fds via `Runtime::select_readable`, which also drives the clipboard-read
+# frames it spawns (so a slow/large selection never blocks the loop).
+default-runner-linux = { path = "../default-runner-linux" }
+
+# Phase 6.2/6.5: our own Wayland wire protocol — the whole backend now (libwayland is gone). dmabuf
+# present, no `VK_KHR_wayland_surface`. Linux-only (the wire crate is `#![cfg(target_os = "linux")]`).
+default-wayland-wire = { path = "../default-wayland-wire" }
+default-memory = { path = "../default-memory" }
+# C libxkbcommon: the keymap fd → keysym/text translation for the wire backend's keyboard
+# input — the deliberate choice to keep the mature C library rather than reimplement it.
+xkbcommon = "0.8"

@@ -1,0 +1,11 @@
+[package]
+name = "default-memory"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_memory"
+path = "memory.rs"
+
+[dependencies]
+default-contract = { path = "../default-contract" }

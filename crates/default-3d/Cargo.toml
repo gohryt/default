@@ -1,0 +1,18 @@
+[package]
+name = "default-3d"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_3d"
+path = "scene.rs"
+
+[dependencies]
+default-vulkan.workspace = true
+default-draw.workspace = true
+anyhow.workspace = true
+ash.workspace = true
+glam.workspace = true
+half.workspace = true
+tracing.workspace = true
+bytemuck.workspace = true

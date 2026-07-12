@@ -1,0 +1,33 @@
+[package]
+name = "default-components"
+version.workspace = true
+edition.workspace = true
+
+# The standard design system: the styled widgets (button, checkbox, slider,
+# select, field, text area, markdown) built on `default-2d`'s neutral core
+# (event layers + the `reactive::tokens` it reads). A replaceable layer —
+# `components -> core`, never the reverse — so an app can bring its own design
+# system on the same core instead of this crate.
+[lib]
+name = "default_components"
+path = "components.rs"
+
+[dependencies]
+default-draw.workspace = true
+default-2d.workspace = true
+jiff = { workspace = true, optional = true }
+pulldown-cmark = { workspace = true, optional = true }
+
+[features]
+# Enables the date+time `Date` type and `date_picker` component, backed by `jiff`
+# (calendar math + system-local "now"). Off by default — the dependency and the
+# date components only compile when this is on.
+jiff = ["dep:jiff"]
+# Selects the `pulldown-cmark` backend for the `markdown` module (parser + widget).
+# Off by default — the dependency and the module only compile when this is on. Named
+# after the backend (like `jiff`) so another markdown library can be added later as
+# its own feature; the `markdown` module stays the common API.
+pulldown-cmark = ["dep:pulldown-cmark"]
+
+[dev-dependencies]
+fontdb = { workspace = true }

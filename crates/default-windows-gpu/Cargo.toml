@@ -1,0 +1,23 @@
+[package]
+name = "default-windows-gpu"
+version.workspace = true
+edition.workspace = true
+
+# Glue between `default-windows` (windowing) and the platform-neutral GPU host
+# in `default-gpu`: the `run` one-liner (and the `GpuHost`
+# re-export). It is the one crate that depends on both the windowing backend and
+# the Vulkan side — neither knows about the other. Mirrored by
+# `default-wayland-gpu`; like the backend itself, it compiles to nothing
+# off-platform, so every dependency is target-gated.
+[lib]
+name = "default_windows_gpu"
+path = "windows_gpu.rs"
+
+[target.'cfg(windows)'.dependencies]
+anyhow.workspace = true
+default-2d.workspace = true
+default-host.workspace = true
+default-gpu.workspace = true
+default-windows.workspace = true
+# The app-provided runtime is threaded through `run` into the backend; re-exported for callers.
+default-runner-windows = { path = "../default-runner-windows" }

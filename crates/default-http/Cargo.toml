@@ -1,0 +1,34 @@
+[package]
+name = "default-http"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_http"
+path = "http.rs"
+
+# Depends only on the `default-system` *interface* (not a specific runtime), so the same
+# client runs under any runtime (`default-runner`). TLS deps drive a sync
+# `ClientConnection` over `System::send`/`recv`.
+[dependencies]
+default-system = { path = "../default-system" }
+default-contract = { path = "../default-contract" }
+default-memory = { path = "../default-memory" }
+httparse = { workspace = true }
+rustls = { workspace = true, features = ["std", "tls12"] }
+default-url = { workspace = true }
+webpki-roots = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+base64 = { workspace = true }
+sha1 = { workspace = true }
+
+[dev-dependencies]
+default-test-support = { path = "../default-test-support" }
+
+# Tests drive live requests on the platform runtime.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+default-runner-linux = { path = "../default-runner-linux" }
+
+[target.'cfg(target_os = "windows")'.dev-dependencies]
+default-runner-windows = { path = "../default-runner-windows" }

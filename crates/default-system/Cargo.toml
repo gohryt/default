@@ -1,0 +1,20 @@
+[package]
+name = "default-system"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_system"
+path = "system.rs"
+
+[dependencies]
+default-contract = { path = "../default-contract" }
+
+[dev-dependencies]
+default-memory = { path = "../default-memory" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+default-runner-linux = { path = "../default-runner-linux" }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+default-runner-windows = { path = "../default-runner-windows" }

@@ -1,0 +1,10 @@
+[package]
+name = "default-url"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_url"
+path = "url.rs"
+
+[dependencies]

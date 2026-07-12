@@ -1,0 +1,89 @@
+[package]
+name = "default-examples"
+version.workspace = true
+edition.workspace = true
+
+# Shared example plumbing (init_tracing), used by every bin below.
+[lib]
+name = "default_examples"
+path = "examples.rs"
+
+[dependencies]
+anyhow.workspace = true
+ash.workspace = true
+clap.workspace = true
+default-draw.workspace = true
+default-3d.workspace = true
+default-2d.workspace = true
+  default-system = { path = "../crates/default-system" }
+  default-memory = { path = "../crates/default-memory" }
+  default-gpu = { path = "../crates/default-gpu" }
+  default-debug = { path = "../crates/default-debug" }
+  default-host = { path = "../crates/default-host" }
+  default-http = { path = "../crates/default-http" }
+  default-postgresql = { path = "../crates/default-postgresql" }
+default-components = { workspace = true, features = ["jiff"] }
+default-vulkan.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+default-runner-linux = { path = "../crates/default-runner-linux" }
+default-wayland.workspace = true
+default-wayland-gpu.workspace = true
+default-dbus.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+default-runner-windows = { path = "../crates/default-runner-windows" }
+default-windows.workspace = true
+default-windows-gpu.workspace = true
+
+# Focused, single-concept examples.
+[[bin]]
+name = "game_of_life"
+path = "game_of_life.rs"
+
+[[bin]]
+name = "todomvc"
+path = "todomvc.rs"
+
+[[bin]]
+name = "seven_guis"
+path = "seven_guis.rs"
+
+[[bin]]
+name = "game_input"
+path = "game_input.rs"
+
+[[bin]]
+name = "custom_allocator"
+path = "custom_allocator.rs"
+
+# Disabled in 6.5 (libwayland removal): multi_window drives the swapchain `run_multi` + a custom
+# WindowManager host, not yet provided by the wire/dmabuf backend. File kept for revival.
+[[bin]]
+name = "multi_window"
+path = "multi_window.rs"
+
+# Comprehensive tabbed galleries.
+[[bin]]
+name = "ui_gallery"
+path = "ui_gallery.rs"
+
+# Disabled in 6.5 (libwayland removal): scene_gallery is 3D (`run_gpu_scene`/swapchain); the
+# 3D-over-dmabuf port is pending. File kept for revival.
+[[bin]]
+name = "scene_gallery"
+path = "scene_gallery.rs"
+
+[[bin]]
+name = "http_client"
+path = "http_client.rs"
+
+[[bin]]
+name = "postgres_client"
+path = "postgres_client.rs"
+
+[[bin]]
+name = "http_server"
+path = "http_server.rs"

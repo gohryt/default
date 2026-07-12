@@ -1,0 +1,37 @@
+[package]
+name = "default-dbus"
+version.workspace = true
+edition.workspace = true
+
+# A sans-I/O D-Bus client: the protocol — session-bus address parsing, the SASL
+# EXTERNAL handshake, the wire marshalling, message framing and the connection
+# state machine — written as pure state machines that consume and produce bytes
+# and never open a socket or spawn a task (the core depends only on `anyhow` and
+# is fully testable without I/O). The crate also ships a `default-system` *pump* that
+# drives those bytes over the session-bus socket (on `default-runner`) plus the
+# freedesktop file-dialog portal `fulfill` — both Linux-only; an embedder
+# preferring another runtime writes its own pump against the same `Connection`.
+[lib]
+name = "default_dbus"
+path = "dbus.rs"
+
+[dependencies]
+anyhow.workspace = true
+# Used by the portal `fulfill` (and its off-Linux stub), which speaks the
+# file-dialog seam types and logs; the protocol core uses neither.
+tracing.workspace = true
+# The UI-free platform contract (file-dialog seam + `Waker`) the portal `fulfill`
+# implements — NOT the UI crate, so this stays usable without our UI framework.
+default-host.workspace = true
+# The explicit IO interface the `default-system` D-Bus pump (`SystemBus`) drives the
+# `Connection` over.
+default-system = { path = "../default-system" }
+default-contract = { path = "../default-contract" }
+default-memory = { path = "../default-memory" }
+
+# The Linux pump + portal run on `default-runner`: `read_appearance` straight-line on
+# the runtime, `fulfill` as an ambient-runtime frame. `rustix` provides the session-bus
+# uid for the SASL handshake (no libc).
+[target.'cfg(target_os = "linux")'.dependencies]
+default-runner-linux = { path = "../default-runner-linux" }
+rustix = { workspace = true, features = ["std", "process"] }

@@ -1,0 +1,11 @@
+[package]
+name = "default-runner"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_runner"
+path = "runner.rs"
+
+[dependencies]
+default-contract = { path = "../default-contract" }

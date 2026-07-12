@@ -1,0 +1,28 @@
+[package]
+name = "default-host"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_host"
+path = "host.rs"
+
+[dependencies]
+# `keymap` returns `Result` when binding chords.
+anyhow.workspace = true
+# `Input`'s pointer/scroll are `Vec2` (the shared math type).
+default-draw.workspace = true
+# `Window` is a raw-window-handle source the host builds a GPU surface from.
+raw-window-handle.workspace = true
+# Optional JSON keymap authoring (`Keymap::from_json`), behind the `json` feature.
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+default-runner-linux = { path = "../default-runner-linux" }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+default-runner-windows = { path = "../default-runner-windows" }
+
+[features]
+json = ["dep:serde", "dep:serde_json"]

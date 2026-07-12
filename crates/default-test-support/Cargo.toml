@@ -1,0 +1,12 @@
+[package]
+name = "default-test-support"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+name = "default_test_support"
+path = "test_support.rs"
+
+[dependencies]
+default-contract = { path = "../default-contract" }

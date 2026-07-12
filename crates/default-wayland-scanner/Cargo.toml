@@ -1,0 +1,20 @@
+[package]
+name = "default-wayland-scanner"
+version.workspace = true
+edition.workspace = true
+
+# The Wayland binding generator as a proc-macro: `protocols!("path/to/foo.xml", ...)` reads the
+# protocol XML (relative to the *invoking* crate) and emits typed proxies + `Event`/`decode` on the
+# `default-wayland-wire` core. Mirrors the `wayland-scanner` model — a framework user plugs in any
+# protocol by pointing the macro at their own XML, with nothing vendored into our tree or found on
+# the system. Host-compiled (a proc-macro); the generated code targets whatever the consumer targets.
+[lib]
+name = "default_wayland_scanner"
+path = "wayland_scanner.rs"
+proc-macro = true
+
+[dependencies]
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }
+roxmltree = { workspace = true }

@@ -1,0 +1,23 @@
+[package]
+name = "default-runner-linux"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_runner_linux"
+path = "runner_linux.rs"
+
+# Linux-only (`#![cfg(target_os = "linux")]`): gate every dependency to the target too,
+# so a `--workspace` build for another target compiles an empty, dependency-free lib
+# instead of pulling the io_uring stack (`rustix-uring`).
+[target.'cfg(target_os = "linux")'.dependencies]
+default-contract = { path = "../default-contract" }
+default-runner = { path = "../default-runner" }
+corosensei.workspace = true
+rustix-uring.workspace = true
+# `mm` + `param`: the coroutine stack allocator (`mmap`/`mprotect`/`munmap` + page size)
+# lives here now instead of corosensei's libc-backed `DefaultStack`, so the runtime path
+# pulls no libc — and `mm` also backs the always-on idle-stack decay (`madvise(MADV_DONTNEED)`
+# drops a pooled stack's RSS while keeping the mapping). `system`: `sysinfo()` for the
+# RAM-scaled stack-pool budget.
+rustix = { workspace = true, features = ["std", "fs", "thread", "net", "mm", "param", "system"] }

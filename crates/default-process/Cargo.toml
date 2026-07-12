@@ -1,0 +1,18 @@
+[package]
+name = "default-process"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_process"
+path = "process.rs"
+
+# Child-process spawning with async stdio over the `default-system` interface — used by the
+# daemon's `execute_command` tool and local (stdio) MCP servers. Depends only on the
+# interface, so it runs under any runtime.
+[dependencies]
+default-system = { path = "../default-system" }
+default-memory = { path = "../default-memory" }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+default-runner-linux = { path = "../default-runner-linux" }

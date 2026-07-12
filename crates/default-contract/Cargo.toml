@@ -1,0 +1,10 @@
+[package]
+name = "default-contract"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "default_contract"
+path = "contract.rs"
+
+[dependencies]
